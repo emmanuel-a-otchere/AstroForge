@@ -13,16 +13,16 @@ Legend: ✅ full parity · ◐ functional core only · ❌ missing
 |---|---|---|---|---|
 | Home | `HomeScreen.svelte` | `views/HomeView.vue` | ✅ | actions, recent projects, empty state |
 | Projects | `ProjectsScreen.svelte` | `views/ProjectsView.vue` | ✅ | grid, rename/archive/delete, create |
-| Recipes | `RecipesScreen.svelte` + Library/Detail/Editor/ProfileManager/Gallery | `views/RecipesView.vue` | ◐ | search/filter list only; detail/editor/profiles missing |
+| Recipes | `RecipesScreen.svelte` + Library/Detail/Editor/ProfileManager/Gallery | `views/RecipesView.vue` | ◐ | search/filter list + detail drawer (#502 ✅); editor/profile manager missing (post-cutover) |
 | AI Models | `AiModelsScreen.svelte` | `views/AiModelsView.vue` | ✅ | list + download |
 | Settings | `SettingsScreen.svelte` | `views/SettingsView.vue` | ◐ | Vue adds Updates + System panels (Phase 4); Svelte-specific prefs not yet ported |
 | Help | `HelpScreen.svelte` | `views/HelpView.vue` | ✅ | shortcuts + workflow |
 | Studio shell | `StudioShell.svelte` | `components/StudioShell.vue` | ✅ | tab rail, close project, save indicator |
 | Studio · Overview | `OverviewWorkspace.svelte` + `VersionTimeline.svelte` | `views/studio/OverviewWorkspace.vue` + `VersionTimeline.vue` | ✅ | checklist from project overview + timeline |
-| Studio · Import | `ImportWorkspace.svelte` + 4 wizard steps | `views/studio/ImportWorkspace.vue` | ◐ | compact 4-step wizard over the same IPC commands + date filter (cally) + sky map (leaflet); per-frame classification overrides / provenance UI missing |
-| Studio · Process | `ProcessWorkspace.svelte` + controls/panels | `views/studio/ProcessWorkspace.vue` | ◐ | sessions, auto-plan, stage list (drag-reorder), start/pause/cancel; node-graph canvas mode, recovery banner, save-as-recipe missing |
-| Studio · Enhance | `EnhanceWorkspace.svelte` + `RecommendationCard.svelte` + `EnhancementStudio.svelte` | `views/studio/EnhanceWorkspace.vue` + `RecommendationCard.vue` | ◐ | recommendation accept/reject ✅; enhancement operation stacks (EnhancementStudio) missing |
-| Studio · Compare | `CompareWorkspace.svelte` + tools/panels/canvas | `views/studio/CompareWorkspace.vue` + `components/ImageCanvas.vue` | ◐ | A/B pick, metrics table, decision, **interactive canvas (WebGL + Canvas2D fallback, zoom/pan/BP-WP, synced view)** ✅; compare tools, comparison sets, region picker, expert panels, DAG, provenance missing |
+| Studio · Import | `ImportWorkspace.svelte` + 4 wizard steps | `views/studio/ImportWorkspace.vue` | ◐ | 4-step wizard over the same IPC + date filter (cally) + sky map (leaflet) + classification overrides (#502 ✅); per-frame provenance UI missing (post-cutover) |
+| Studio · Process | `ProcessWorkspace.svelte` + controls/panels | `views/studio/ProcessWorkspace.vue` + `NodeCanvas.vue` + `NodePalette.vue` + `NodeGraphModeToggle.vue` + `RecoveryBanner.vue` (#501 ✅) | ◐ | sessions, auto-plan, drag-reorder stages, start/pause/cancel, node-graph canvas, recovery banner ✅; save-as-recipe missing (post-cutover) |
+| Studio · Enhance | `EnhanceWorkspace.svelte` + `RecommendationCard.svelte` + `EnhancementStudio.svelte` | `views/studio/EnhanceWorkspace.vue` + `RecommendationCard.vue` | ◐ **waived → #503** | recommendation accept/reject ✅; operation stacks (EnhancementStudio) missing — tracked in #503 |
+| Studio · Compare | `CompareWorkspace.svelte` + tools/panels/canvas | `views/studio/CompareWorkspace.vue` + `ImageCanvas.vue` | ◐ | A/B pick, metrics, decision, interactive canvas (sync zoom/pan), comparison sets, quality profile (#500+#502 ✅); region picker, expert panels, DAG, provenance missing (post-cutover) |
 | Studio · Export | `ExportWorkspace.svelte` | `views/studio/ExportWorkspace.vue` | ✅ | version + format pickers; export IPC pending in both |
 | Dialogs | `ProjectDialog`, `DeleteProjectDialog` | `components/ProjectDialog.vue`, `DeleteProjectDialog.vue` | ✅ | create/rename + typed-name delete gate |
 | Chrome | `ApplicationShell` + `TitleBar` | `components/ApplicationShell.vue` + `TitleBar.vue` | ✅ | frameless titlebar, nav, shortcuts (⌘N/O/S/1–6, Esc) |
@@ -62,7 +62,15 @@ python3 scripts/check_ui_isolation.py
 Manual pass per screen: load data → exercise primary action → keyboard
 shortcuts → dialog open/cancel → close project → reopen.
 
-## 5. Cutover gate
+## 5. Waivers
+
+| Gap | Issue | Rationale |
+|---|---|---|
+| Enhance operation stacks (`EnhancementStudio`) | #503 | largest remaining delta; recommendation flow already ✅; stacks are additive, not blocking |
+| Component-level test coverage (9 node:test vs 133 vitest) | post-cutover follow-up | store/logic coverage is ported; component tests port after the tree is canonical |
+| Process save-as-recipe | post-cutover follow-up | recipe detail/apply surface exists via Recipes (#502) |
+
+## 6. Cutover gate
 
 Cutover PR (Phase 5) may proceed when:
 1. Every ◐ row above is either ✅ or has a waiver + follow-up issue.

@@ -15,10 +15,10 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TS_DIR = ROOT / "src"
+TS_DIR = ROOT / "src-vite" / "src"
 RUST_API = ROOT / "crates" / "astroforge-ui" / "src" / "api"
 
-# Commands invoked anywhere in the Svelte/TS tree.
+# Commands invoked anywhere in the Vue/TS tree (src-vite).
 INVOKE_RE = re.compile(r'invoke\s*(?:<[^>]*>)?\(\s*"([a-z_][a-z0-9_]*)"')
 
 
@@ -26,7 +26,7 @@ def ts_commands() -> set[str]:
     found: set[str] = set()
     for path in TS_DIR.rglob("*.ts"):
         found |= set(INVOKE_RE.findall(path.read_text(errors="ignore")))
-    for path in TS_DIR.rglob("*.svelte"):
+    for path in TS_DIR.rglob("*.vue"):
         found |= set(INVOKE_RE.findall(path.read_text(errors="ignore")))
     return found
 

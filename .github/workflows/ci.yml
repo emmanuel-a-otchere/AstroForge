@@ -10,6 +10,8 @@ on:
     branches: [main, egui/main]
 
 jobs:
+  # CR-26 Phase 5 cutover: the Vue 3 tree (src-vite/, pnpm) is now the
+  # shipping frontend; the legacy Svelte tree (src/) is retired.
   frontend:
     runs-on: ubuntu-latest
     steps:
@@ -19,20 +21,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: "npm"
 
-      - name: Install dependencies
-        run: npm ci
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install dependencies (src-vite)
+        run: pnpm --dir src-vite install --frozen-lockfile
 
       - name: Build frontend
-        run: npm run build
+        run: pnpm --dir src-vite build
 
-      - name: Type check
-        run: npm run check
-
-      # RT-1 (#419): frontend unit tests are a required CI gate.
-      - name: Unit tests (vitest)
-        run: npm run test
+      - name: Unit tests
+        run: pnpm --dir src-vite test
 
   # RT-1 (#419): the full Rust test suite previously ran only on Linux;
   # image math and Tauri-adjacent code differ per platform, so the core

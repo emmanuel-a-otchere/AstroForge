@@ -4,12 +4,14 @@
   "version": "0.1.0",
   "identifier": "com.astroforge.app",
   "build": {
-    "frontendDist": "../dist",
-    "devUrl": "http://localhost:1420",
-    "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "frontendDist": "../src-vite/dist",
+    "devUrl": "http://localhost:3580",
+    "beforeDevCommand": "pnpm --dir src-vite dev",
+    "beforeBuildCommand": "pnpm --dir src-vite build"
   },
   "app": {
+    "withGlobalTauri": true,
+    "macOSPrivateApi": true,
     "windows": [
       {
         "title": "AstroForge",
@@ -18,16 +20,48 @@
         "minWidth": 800,
         "minHeight": 600,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": true
       }
     ],
     "security": {
-      "csp": null
+      "capabilities": [
+        "default"
+      ],
+      "csp": "default-src 'self'; script-src 'self' http://localhost:3580; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: asset: http://asset.localhost; connect-src 'self' ipc: http://ipc.localhost ws://localhost:3581 http://localhost:3580; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/com.astroforge.app/**",
+          "$HOME/Library/Application Support/com.astroforge.app/**",
+          "$HOME/.local/share/com.astroforge.app/**"
+        ]
+      }
     }
   },
   "plugins": {
     "fs": {
-      "requireLiteralLeadingDot": false
+      "requireLiteralLeadingDot": false,
+      "scope": [
+        "$APPDATA/com.astroforge.app/**",
+        "$HOME/Library/Application Support/com.astroforge.app/**",
+        "$HOME/.local/share/com.astroforge.app/**",
+        "$HOME/**",
+        "/Volumes/**",
+        "/media/**",
+        "/mnt/**"
+      ]
+    },
+    "updater": {
+      "active": true,
+      "endpoints": [
+        "https://releases.astroforge.app/{{target}}/{{arch}}/{{current_version}}"
+      ],
+      "pubkey": "REPLACE_WITH_SIGNING_PUBKEY",
+      "windows": {
+        "installMode": "passive"
+      }
     }
   },
   "bundle": {
@@ -64,18 +98,6 @@
       },
       "appimage": {
         "bundleMediaFramework": false
-      }
-    }
-  },
-  "plugins": {
-    "updater": {
-      "active": true,
-      "endpoints": [
-        "https://releases.astroforge.app/{{target}}/{{arch}}/{{current_version}}"
-      ],
-      "pubkey": "REPLACE_WITH_SIGNING_PUBKEY",
-      "windows": {
-        "installMode": "passive"
       }
     }
   }

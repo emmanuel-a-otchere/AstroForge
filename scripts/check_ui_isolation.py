@@ -5,14 +5,14 @@ Two front-end strategies coexist in this repo and must never import each
 other; they meet only at the shared crates (astroforge-core / astroforge-ai)
 and the on-disk data directory:
 
-  web  : src/ + src-tauri/                          (Tauri 2 + Svelte 5, ships from main)
+  web  : src-vite/ + src-tauri/                     (Tauri 2 + Vue 3, ships from main since the CR-26 Phase 5 cutover)
   egui : crates/astroforge-ui/ + crates/astroforge-render/   (native parity branch: egui/main)
 
 Static mode (default; runs in CI on every push/PR):
   1. egui crates contain no reference to the web tree (no "src-tauri" /
      "astroforge-tauri" outside comments in .rs / Cargo.toml files)
   2. src-tauri does not depend on the egui crates
-  3. web src/ contains no imports of ../crates (the Rust UI crates)
+  3. web src-vite/ contains no imports of ../crates (the Rust UI crates)
   4. every astroforge-* dependency of each UI crate is within its
      allow-list (web: core+ai; egui-render: core; egui-ui: core+ai+render)
 
@@ -34,11 +34,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-WEB_DIRS = ("src/", "src-tauri/")
+WEB_DIRS = ("src-vite/", "src-tauri/")
 WEB_FILES = {
-    "index.html", "package.json", "package-lock.json", "svelte.config.js",
-    "vite.config.ts", "vitest.config.ts", "vitest.setup.ts", "tsconfig.json",
-    ".prettierrc", ".prettierignore",
+    "package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml",
 }
 EGUI_DIRS = ("crates/astroforge-ui/", "crates/astroforge-render/")
 
@@ -67,7 +65,7 @@ def code_lines(path: Path):
 
 def find_refs(path: Path, patterns):
     hits = []
-    if path.suffix not in (".rs", ".toml", ".ts", ".svelte", ".js"):
+    if path.suffix not in (".rs", ".toml", ".ts", ".svelte", ".vue", ".js"):
         return hits
     for i, line in code_lines(path):
         for pat in patterns:
@@ -104,11 +102,12 @@ def static_check() -> list[str]:
                 for hit in find_refs(f, WEB_REF_PATTERNS):
                     errors.append(f"egui tree references web UI: {hit}")
     # 2/4. src-tauri must not depend on egui crates (covered by allow-list)
-    # 3. web src/ must not reference the Rust UI crates
-    for f in sorted((ROOT / "src").rglob("*")):
-        if f.is_file():
-            for hit in find_refs(f, EGUI_REF_PATTERNS):
-                errors.append(f"web tree references egui crates: {hit}")
+    # 3. web trees (src/ + src-vite/) must not reference the Rust UI crates
+    for web_dir in WEB_DIRS:
+        for f in sorted((ROOT / web_dir).rglob("*")):
+            if f.is_file():
+                for hit in find_refs(f, EGUI_REF_PATTERNS):
+                    errors.append(f"web tree references egui crates: {hit}")
     # 4. per-crate astroforge-* dep allow-list
     for crate, allowed in DEP_ALLOWLIST.items():
         extra = dep_names(ROOT / crate) - allowed

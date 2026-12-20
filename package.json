@@ -3,31 +3,16 @@
   "version": "0.1.0",
   "description": "Cross-platform app that turns raw smart-telescope data into publication-ready deep-sky images",
   "type": "module",
+  "private": true,
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "pnpm --dir src-vite dev",
+    "build": "pnpm --dir src-vite build",
+    "preview": "pnpm --dir src-vite preview",
     "tauri": "tauri",
-    "check": "svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
-  },
-  "dependencies": {
-    "@tauri-apps/api": "2.12.4",
-    "@tauri-apps/plugin-dialog": "2.8.4",
-    "@tauri-apps/plugin-fs": "2.7.1",
-    "@tauri-apps/plugin-shell": "^2.0.0"
+    "test": "pnpm --dir src-vite test",
+    "gen:tokens": "node scripts/gen-design-tokens.mjs"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^4.0.0",
-    "@tauri-apps/cli": "2.12.4",
-    "@vitest/coverage-v8": "^2.1.9",
-    "jsdom": "^25.0.1",
-    "svelte": "^5.0.0",
-    "svelte-check": "^4.0.0",
-    "typescript": "^5.5.0",
-    "vite": "^5.4.0",
-    "vitest": "^2.1.9"
+    "@tauri-apps/cli": "2.12.4"
   }
 }

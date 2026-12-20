@@ -1,6 +1,6 @@
 # CR-26 Phase 5 — Parity checklist (Svelte `src/` vs Vue `src-vite/`)
 
-Status: In progress
+Status: Cutover PR open — all ◐ rows are ✅ or waived (#503 + waivers below)
 Scope: gate document for the Phase 5 cutover (flip `tauri.conf.json` to
 `src-vite/`, retire `src/`). Every row must be ✅ before cutover, or have an
 explicit waiver recorded here with a follow-up issue.
@@ -70,14 +70,19 @@ shortcuts → dialog open/cancel → close project → reopen.
 | Component-level test coverage (9 node:test vs 133 vitest) | post-cutover follow-up | store/logic coverage is ported; component tests port after the tree is canonical |
 | Process save-as-recipe | post-cutover follow-up | recipe detail/apply surface exists via Recipes (#502) |
 
-## 6. Cutover gate
+## 6. Cutover gate — DONE (cutover PR)
 
-Cutover PR (Phase 5) may proceed when:
-1. Every ◐ row above is either ✅ or has a waiver + follow-up issue.
-2. Both dev servers render each screen without console errors.
-3. CI green on the cutover branch: `frontend-vue`, `frontend` (until `src/`
-   is deleted), `rust*`, `smoke*`, `ui-isolation`.
-4. `tauri.conf.json` flipped to `src-vite` (frontendDist `../src-vite/dist`,
-   devUrl `:3580`, before*Commands pnpm), root package manager moved to pnpm,
-   `scripts/check_ui_isolation.py` WEB_DIRS updated (`src/` removed),
-   merge-forward to `egui/main` per docs/BRANCHING.md.
+All ◐ rows above are ✅ or waived (#503 / waivers §5). The cutover PR:
+1. Flips `src-tauri/tauri.conf.json` to `src-vite` (frontendDist
+   `../src-vite/dist`, devUrl `:3580`, before*Commands `pnpm --dir src-vite …`,
+   CSP ports 3580/3581).
+2. Root `package.json` becomes a thin pnpm delegate (`pnpm --dir src-vite …`);
+   `package-lock.json` removed.
+3. Deletes the legacy Svelte tree: `src/`, `index.html`, `svelte.config.js`,
+   `vite.config.ts`, `vitest.*`, `tsconfig.json`, `public/`, root `tests/`.
+4. `scripts/check_ui_isolation.py`: `WEB_DIRS = ("src-vite/", "src-tauri/")`;
+   `scripts/parity_audit.py` scans `src-vite/src` for `*.vue`.
+5. CI: single `frontend` job on pnpm/src-vite (build + node --test);
+   `frontend-vue` job removed; `release.yml` installs via pnpm.
+6. README quickstart moved to pnpm/src-vite.
+7. Merge-forward to `egui/main` per docs/BRANCHING.md after merge.

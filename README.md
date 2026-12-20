@@ -64,7 +64,7 @@ AstroForge is a [Tauri 2](https://tauri.app) app: a Rust workspace (three crates
 ### Prerequisites
 
 - **Rust 1.98.1** — the repo pins the toolchain in [`rust-toolchain.toml`](rust-toolchain.toml); install via [rustup](https://rustup.rs) and it will be picked up automatically.
-- **Node.js 22+** with npm.
+- **Node.js 22+** with pnpm 10 (`corepack enable`).
 - Platform webview dependencies:
   - **Linux (Debian/Ubuntu):** `libgtk-3-dev`, `libwebkit2gtk-4.1-dev`, `libappindicator3-dev`, `librsvg2-dev` (the same list CI installs in [`.github/workflows/ci.yml`](.github/workflows/ci.yml))
   - **macOS:** Xcode Command Line Tools (`xcode-select --install`)
@@ -80,25 +80,23 @@ directory as the Tauri app):
 cargo run -p astroforge-ui
 ```
 
-**Tauri + Svelte app** (still the shipping front-end during the migration
-window):
+**Tauri + Vue app** (the shipping front-end; the Vue tree in `src-vite/`):
 
 ```bash
-npm install        # frontend dependencies
-npm run tauri dev  # launch the desktop app in dev mode (Vite on port 1420 + Rust shell)
+pnpm --dir src-vite install   # frontend dependencies
+npm run tauri dev             # launch the desktop app in dev mode (Vite on port 3580 + Rust shell)
 ```
 
 For a production build (installers land in `src-tauri/target/release/bundle/`):
 
 ```bash
-npm run tauri build
+npm run tauri build   # bundles src-vite/dist via src-tauri/tauri.conf.json
 ```
 
 ### Tests
 
 ```bash
-npm run test                       # frontend unit tests (vitest)
-npm run check                      # Svelte/TypeScript type check
+pnpm --dir src-vite test           # frontend unit tests (node --test)
 cargo test --workspace             # Rust unit + integration tests (incl. egui crates)
 cargo clippy --workspace --all-targets -- -D warnings
 python3 scripts/parity_audit.py    # egui api vs Tauri command parity (CI-gated)
